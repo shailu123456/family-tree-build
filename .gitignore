@@ -1,2 +1,15 @@
+# Local tooling and build output (not committed)
 .tools/
 backend/target/
+*.log
+mysql-data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Env / secrets
+.env
+*.env.local
