@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Smart Family Relationship Explorer Using Tree Data Structures - an interactive General Tree, DFS and BFS demo for a B.Tech DSA hackathon.">
+  <meta name="theme-color" content="#b6217c">
+  <title>Smart Family Relationship Explorer | Tree Data Structures</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ============ SVG icon sprite (no icon library needed) ============ -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10v1a4 4 0 0 1-4 4H6"/></symbol>
+    <symbol id="i-root" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="19" r="2.2"/><path d="M12 7.2v4.3M6 16.8v-2.3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v2.3"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-preorder" viewBox="0 0 24 24"><path d="M4 5h16M4 10h11M4 15h7"/><path d="M18 11v9m0 0-3-3m3 3 3-3"/></symbol>
+    <symbol id="i-levels" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.5a6 6 0 0 1 3.5 5.5"/></symbol>
+    <symbol id="i-stairs" viewBox="0 0 24 24"><path d="M3 21h3v-4h4v-4h4V9h4V5h3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.6-3.5M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.6 3.5M20 20v-4h-4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14m0 0-6-6m6 6-6 6"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7-11-7Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17v.01"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13 5l-2 14"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5c0 4.7 3.2 8.3 7.5 10 4.3-1.7 7.5-5.3 7.5-10V6L12 3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-nodes" viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 11l10-4M7 13l10 4"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0-6-6m6 6 6-6"/></symbol>
+  </svg>
+
+  <!-- ============ Top progress bar ============ -->
+  <div id="topProgress" class="top-progress" aria-hidden="true"></div>
+
+  <!-- ============ App shell ============ -->
+  <div class="app-shell" id="appShell">
+
+    <!-- Sidebar -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <a href="#/dashboard" class="brand" aria-label="Family Explorer dashboard">
+          <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-tree"></use></svg></span>
+          <span class="brand-text">
+            <strong>Family<span>Explorer</span></strong>
+            <small>Smart Relationship Tree</small>
+          </span>
+        </a>
+        <button type="button" id="closeSidebarBtn" class="icon-btn sidebar-close" aria-label="Close navigation menu">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Application modules">
+        <p class="nav-group-title">Workspace</p>
+        <a class="nav-link" href="#/dashboard" data-nav="dashboard">
+          <svg class="icon" aria-hidden="true"><use href="#i-dashboard"></use></svg><span>Dashboard</span>
+        </a>
+        <a class="nav-link" href="#/add-root" data-nav="root">
+          <svg class="icon" aria-hidden="true"><use href="#i-root"></use></svg><span>Add Root</span>
+        </a>
+        <a class="nav-link" href="#/add-member" data-nav="member">
+          <svg class="icon" aria-hidden="true"><use href="#i-user-plus"></use></svg><span>Add Member</span>
+        </a>
+        <a class="nav-link" href="#/family-tree" data-nav="tree">
+          <svg class="icon" aria-hidden="true"><use href="#i-tree"></use></svg><span>Family Tree</span>
+        </a>
+        <a class="nav-link" href="#/search" data-nav="search">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Search Member</span>
+        </a>
+
+        <p class="nav-group-title">Traversals &amp; insights</p>
+        <a class="nav-link" href="#/preorder" data-nav="preorder">
+          <svg class="icon" aria-hidden="true"><use href="#i-preorder"></use></svg><span>Preorder Traversal</span>
+        </a>
+        <a class="nav-link" href="#/level-order" data-nav="levelorder">
+          <svg class="icon" aria-hidden="true"><use href="#i-levels"></use></svg><span>Level-order Traversal</span>
+        </a>
+        <a class="nav-link" href="#/children-descendants" data-nav="relations">
+          <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg><span>Children &amp; Descendants</span>
+        </a>
+        <a class="nav-link" href="#/generation-tracker" data-nav="generations">
+          <svg class="icon" aria-hidden="true"><use href="#i-stairs"></use></svg><span>Generation Tracker</span>
+        </a>
+
+        <p class="nav-group-title">Project</p>
+        <a class="nav-link" href="#/about" data-nav="about">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>About Project</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="sidebar-card-badge"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg> B.Tech DSA Hackathon</span>
+        <p>General Tree · DFS · BFS</p>
+        <small>Every result is calculated by the Java DSA engine.</small>
+      </div>
+    </aside>
+
+    <!-- Main area -->
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="menuToggle" class="icon-btn menu-btn" aria-label="Open navigation menu" aria-controls="sidebar" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu"></use></svg>
+          </button>
+          <div class="topbar-titles">
+            <p class="topbar-eyebrow">Smart Family Relationship Explorer</p>
+            <h1 id="pageTitle">Dashboard</h1>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <span id="apiStatus" class="api-status is-checking" title="Backend connection status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="apiStatusText">Connecting...</span>
+          </span>
+          <button type="button" id="refreshBtn" class="icon-btn" aria-label="Refresh family data from the backend" title="Refresh data">
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+          </button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="main-content" tabindex="-1">
+        <!-- Connection error banner -->
+        <div id="connectionBanner" class="connection-banner" role="alert" hidden>
+          <span class="connection-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+          <div class="connection-text">
+            <strong>Backend not reachable</strong>
+            <p id="connectionBannerText">Start the Spring Boot server and try again.</p>
+          </div>
+          <button type="button" id="retryConnectionBtn" class="btn btn-secondary btn-sm">
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><span>Try again</span>
+          </button>
+        </div>
+
+        <!-- ==================== VIEW: DASHBOARD ==================== -->
+        <section id="view-dashboard" class="view" data-view="dashboard" aria-labelledby="dashboardHeroTitle">
+          <div class="hero-card">
+            <div class="hero-copy">
+              <span class="eyebrow-pill"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg> General Tree · DFS · BFS</span>
+              <h2 id="dashboardHeroTitle">See every branch.<br><span class="hero-accent">Understand every relationship.</span></h2>
+              <p>Explore your family as a living General Tree. Add members, search by name or ID, and watch preorder and level-order traversals run on real backend data.</p>
+              <div class="hero-actions">
+                <button type="button" class="btn btn-white" data-goto="root">
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Add root member</span>
+                </button>
+                <button type="button" class="btn btn-ghost-light" data-goto="tree">
+                  <svg class="icon" aria-hidden="true"><use href="#i-tree"></use></svg><span>Open family tree</span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="hero-orb hero-orb--one"></div>
+              <div class="hero-orb hero-orb--two"></div>
+              <svg class="hero-tree-svg" viewBox="0 0 440 320" role="presentation">
+                <defs>
+                  <linearGradient id="heroEdgeGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#ffffff" stop-opacity=".85"/>
+                    <stop offset="100%" stop-color="#bfdbfe" stop-opacity=".55"/>
+                  </linearGradient>
+                </defs>
+                <path class="hero-edge" d="M220 70 C220 108 114 100 114 144"/>
+                <path class="hero-edge" d="M220 70 C220 108 326 100 326 144"/>
+                <path class="hero-edge" d="M114 196 C114 228 58 224 58 250"/>
+                <path class="hero-edge" d="M114 196 C114 228 169 224 169 250"/>
+                <path class="hero-edge" d="M326 196 C326 222 326 228 326 250"/>
+                <g transform="translate(150 20)"><g class="hero-node hero-node--root">
+                  <rect width="140" height="50" rx="15"/>
+                  <text class="hero-label" x="70" y="22" text-anchor="middle">Grandfather</text>
+                  <text class="hero-sub" x="70" y="37" text-anchor="middle">GEN 0 · ROOT</text>
+                </g></g>
+                <g transform="translate(51 144)"><g class="hero-node hero-node--one">
+                  <rect width="126" height="50" rx="15"/>
+                  <text class="hero-label" x="63" y="22" text-anchor="middle">Father</text>
+                  <text class="hero-sub" x="63" y="37" text-anchor="middle">GEN 1</text>
+                </g></g>
+                <g transform="translate(263 144)"><g class="hero-node hero-node--two">
+                  <rect width="126" height="50" rx="15"/>
+                  <text class="hero-label" x="63" y="22" text-anchor="middle">Uncle</text>
+                  <text class="hero-sub" x="63" y="37" text-anchor="middle">GEN 1</text>
+                </g></g>
+                <g transform="translate(6 250)"><g class="hero-node hero-node--three">
+                  <rect width="104" height="48" rx="14"/>
+                  <text class="hero-label" x="52" y="21" text-anchor="middle">Son</text>
+                  <text class="hero-sub" x="52" y="35" text-anchor="middle">GEN 2</text>
+                </g></g>
+                <g transform="translate(112 250)"><g class="hero-node hero-node--two">
+                  <rect width="114" height="48" rx="14"/>
+                  <text class="hero-label" x="57" y="21" text-anchor="middle">Daughter</text>
+                  <text class="hero-sub" x="57" y="35" text-anchor="middle">GEN 2</text>
+                </g></g>
+                <g transform="translate(270 250)"><g class="hero-node hero-node--one">
+                  <rect width="112" height="48" rx="14"/>
+                  <text class="hero-label" x="56" y="21" text-anchor="middle">Cousin</text>
+                  <text class="hero-sub" x="56" y="35" text-anchor="middle">GEN 2</text>
+                </g></g>
+              </svg>
+            </div>
+          </div>
+
+          <div id="dashboardEmptyBanner" class="empty-banner" hidden>
+            <span class="empty-banner-icon"><svg class="icon" aria-hidden="true"><use href="#i-root"></use></svg></span>
+            <div>
+              <strong>Your family tree is waiting for its first member.</strong>
+              <p>Add a root member to begin, or load the sample family to explore every feature right away.</p>
+            </div>
+            <div class="empty-banner-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-goto="root">Add root</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-sample-loader="dashboard">
+                <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span>Load sample family</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <div class="stat-icon tone-purple"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></div>
+              <div class="stat-body">
+                <span class="stat-label">Total family members</span>
+                <strong class="stat-value" id="statMembers">–</strong>
+                <span class="stat-sub" id="statMembersSub">Nodes in the general tree</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-levels"></use></svg></div>
+              <div class="stat-body">
+                <span class="stat-label">Total generations</span>
+                <strong class="stat-value" id="statGenerations">–</strong>
+                <span class="stat-sub" id="statGenerationsSub">Level 0 to the deepest leaf</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon tone-amber"><svg class="icon" aria-hidden="true"><use href="#i-root"></use></svg></div>
+              <div class="stat-body">
+                <span class="stat-label">Root member</span>
+                <strong class="stat-value stat-value--name" id="statRoot">–</strong>
+                <span class="stat-sub" id="statRootSub">No root added yet</span>
+              </div>
+            </article>
+            <article class="stat-card">
+              <div class="stat-icon tone-teal"><svg class="icon" aria-hidden="true"><use href="#i-nodes"></use></svg></div>
+              <div class="stat-body">
+                <span class="stat-label">Parent-child relationships</span>
+                <strong class="stat-value" id="statRelationships">–</strong>
+                <span class="stat-sub" id="statRelationshipsSub">Edges in the family tree</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="panel quick-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="kicker">Shortcuts</span>
+                  <h3>Quick actions</h3>
+                </div>
+                <p>Jump straight to a module.</p>
+              </div>
+              <div class="quick-grid">
+                <button type="button" class="quick-action" data-goto="root">
+                  <span class="quick-icon tone-amber"><svg class="icon" aria-hidden="true"><use href="#i-root"></use></svg></span>
+                  <span><strong>Add root</strong><small>Start a new family tree</small></span>
+                  <svg class="icon quick-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button type="button" class="quick-action" data-goto="member">
+                  <span class="quick-icon tone-purple"><svg class="icon" aria-hidden="true"><use href="#i-user-plus"></use></svg></span>
+                  <span><strong>Add member</strong><small>Attach a child to a parent</small></span>
+                  <svg class="icon quick-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button type="button" class="quick-action" data-goto="tree">
+                  <span class="quick-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-tree"></use></svg></span>
+                  <span><strong>Family tree</strong><small>Explore and zoom the tree</small></span>
+                  <svg class="icon quick-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button type="button" class="quick-action" data-goto="search">
+                  <span class="quick-icon tone-rose"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+                  <span><strong>Search member</strong><small>Find by name or unique ID</small></span>
+                  <svg class="icon quick-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button type="button" class="quick-action" data-goto="preorder">
+                  <span class="quick-icon tone-teal"><svg class="icon" aria-hidden="true"><use href="#i-preorder"></use></svg></span>
+                  <span><strong>Preorder traversal</strong><small>Watch recursive DFS run</small></span>
+                  <svg class="icon quick-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+                <button type="button" class="quick-action" data-goto="levelorder">
+                  <span class="quick-icon tone-indigo"><svg class="icon" aria-hidden="true"><use href="#i-levels"></use></svg></span>
+                  <span><strong>Level-order traversal</strong><small>Watch BFS with a queue run</small></span>
+                  <svg class="icon quick-arrow" aria-hidden="true"><use href="#i-arrow-right"></use></svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel glance-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="kicker">Structure</span>
+                  <h3>Family at a glance</h3>
+                </div>
+                <button type="button" class="text-link" data-goto="generations">Open tracker <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"></use></svg></button>
+              </div>
+              <div id="dashboardGenerationPreview" class="gen-preview"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: ADD ROOT ==================== -->
+        <section id="view-root" class="view" data-view="root" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 02</span>
+              <h2>Add root member</h2>
+              <p>Create the first node of the family tree. Every family has exactly one root, and its generation level is 0.</p>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel form-panel">
+              <div id="rootLockedNotice" class="notice notice-info" hidden>
+                <span class="notice-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+                <div class="notice-body">
+                  <strong>A root member already exists</strong>
+                  <p>Only one root is allowed per family tree. The backend rejects a second root to keep the tree valid.</p>
+                  <div id="rootCurrent" class="root-current"></div>
+                </div>
+              </div>
+
+              <form id="addRootForm" class="form-stack" novalidate autocomplete="off">
+                <div class="field">
+                  <label for="rootId">Member ID</label>
+                  <div class="input-group">
+                    <span class="input-icon"><svg class="icon" aria-hidden="true"><use href="#i-hash"></use></svg></span>
+                    <input id="rootId" name="memberId" class="has-icon" type="text" maxlength="50" placeholder="For example: GF001" aria-describedby="rootIdHelp rootIdError" spellcheck="false">
+                  </div>
+                  <span class="field-help" id="rootIdHelp">Letters, numbers, underscore and hyphen only. Saved in UPPERCASE.</span>
+                  <span class="field-error" id="rootIdError" role="alert"></span>
+                </div>
+
+                <div class="field">
+                  <label for="rootName">Member name</label>
+                  <div class="input-group">
+                    <span class="input-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+                    <input id="rootName" name="name" class="has-icon" type="text" maxlength="100" placeholder="For example: Grandfather" aria-describedby="rootNameHelp rootNameError" autocomplete="off">
+                  </div>
+                  <span class="field-help" id="rootNameHelp">Up to 100 characters. You can use spaces in a name.</span>
+                  <span class="field-error" id="rootNameError" role="alert"></span>
+                </div>
+
+                <button type="submit" id="addRootSubmit" class="btn btn-primary btn-block">
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Create root member</span>
+                </button>
+              </form>
+            </div>
+
+            <aside class="side-stack">
+              <div class="panel info-panel">
+                <span class="info-icon tone-purple"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+                <h3>Rules for the root node</h3>
+                <ul class="check-list">
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>The member ID must be unique across the whole tree.</span></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>The root has no parent, so <code>parent_id</code> is <code>NULL</code>.</span></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Only one root can exist. Add other members from the <strong>Add Member</strong> page.</span></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>The root is generation level 0 by definition.</span></li>
+                </ul>
+              </div>
+              <div class="panel tip-panel">
+                <span class="tip-label"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg> Hackathon tip</span>
+                <p>Use the sample IDs <code>GF001</code>, <code>F001</code>, <code>U001</code>, <code>S001</code>, <code>D001</code> and <code>C001</code> to match the sample output in the project statement.</p>
+                <button type="button" class="btn btn-secondary btn-sm" data-goto="about"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><span>View sample tree</span></button>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: ADD MEMBER ==================== -->
+        <section id="view-member" class="view" data-view="member" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 03</span>
+              <h2>Add family member</h2>
+              <p>Add a child under an existing parent. The parent must already be in the tree, and the new member ID must be unique.</p>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel form-panel">
+              <div id="memberNoRootNotice" class="notice notice-warning" hidden>
+                <span class="notice-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+                <div class="notice-body">
+                  <strong>Add a root member first</strong>
+                  <p>A child needs an existing parent. Create the root node before adding other family members.</p>
+                  <button type="button" class="btn btn-primary btn-sm" data-goto="root"><svg class="icon" aria-hidden="true"><use href="#i-root"></use></svg><span>Go to Add Root</span></button>
+                </div>
+              </div>
+
+              <form id="addMemberForm" class="form-stack" novalidate autocomplete="off">
+                <div class="field">
+                  <label for="memberId">Member ID</label>
+                  <div class="input-group">
+                    <span class="input-icon"><svg class="icon" aria-hidden="true"><use href="#i-hash"></use></svg></span>
+                    <input id="memberId" name="memberId" class="has-icon" type="text" maxlength="50" placeholder="For example: F001" aria-describedby="memberIdHelp memberIdError" spellcheck="false">
+                  </div>
+                  <span class="field-help" id="memberIdHelp">Must be unique. Letters, numbers, underscore and hyphen only. Saved in UPPERCASE.</span>
+                  <span class="field-error" id="memberIdError" role="alert"></span>
+                </div>
+
+                <div class="field">
+                  <label for="memberName">Member name</label>
+                  <div class="input-group">
+                    <span class="input-icon"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+                    <input id="memberName" name="name" class="has-icon" type="text" maxlength="100" placeholder="For example: Father" aria-describedby="memberNameError" autocomplete="off">
+                  </div>
+                  <span class="field-error" id="memberNameError" role="alert"></span>
+                </div>
+
+                <div class="field">
+                  <label for="memberParent">Parent</label>
+                  <select id="memberParent" name="parentId" aria-describedby="memberParentError parentPreview"></select>
+                  <span class="field-error" id="memberParentError" role="alert"></span>
+                  <div id="parentPreview" class="parent-preview" aria-live="polite"></div>
+                </div>
+
+                <button type="submit" id="addMemberSubmit" class="btn btn-primary btn-block">
+                  <svg class="icon" aria-hidden="true"><use href="#i-user-plus"></use></svg><span>Add family member</span>
+                </button>
+              </form>
+            </div>
+
+            <aside class="side-stack">
+              <div class="panel info-panel">
+                <span class="info-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg></span>
+                <h3>How a child is attached</h3>
+                <ul class="check-list">
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>The selected parent must exist in the database.</span></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>The new node becomes the next child in the parent's children list.</span></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Its generation is <strong>parent generation + 1</strong>.</span></li>
+                  <li><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>A parent can have any number of children.</span></li>
+                </ul>
+              </div>
+              <div class="panel tip-panel">
+                <span class="tip-label"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg> Sample order</span>
+                <p>Create the root <code>GF001</code> first. Then add <code>F001</code> and <code>U001</code> under it, followed by <code>S001</code> and <code>D001</code> under <code>F001</code>, and <code>C001</code> under <code>U001</code>.</p>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: FAMILY TREE ==================== -->
+        <section id="view-tree" class="view" data-view="tree" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 04</span>
+              <h2>Interactive family tree</h2>
+              <p>Every card is a node from the backend General Tree. Click a member to see details, drag to pan, and use the controls to zoom.</p>
+            </div>
+          </div>
+
+          <div class="tree-layout">
+            <div class="panel tree-panel">
+              <div class="tree-toolbar">
+                <div class="legend" aria-label="Tree legend">
+                  <span><i class="legend-dot legend-dot--root"></i>Root</span>
+                  <span><i class="legend-dot legend-dot--member"></i>Family member</span>
+                  <span><i class="legend-dot legend-dot--selected"></i>Selected</span>
+                </div>
+                <div class="zoom-controls" role="group" aria-label="Tree zoom controls">
+                  <button type="button" id="zoomOutBtn" class="zoom-btn" aria-label="Zoom out" title="Zoom out">
+                    <svg class="icon" aria-hidden="true"><use href="#i-minus"></use></svg>
+                  </button>
+                  <span id="zoomLabel" class="zoom-label" aria-live="polite">100%</span>
+                  <button type="button" id="zoomInBtn" class="zoom-btn" aria-label="Zoom in" title="Zoom in">
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
+                  </button>
+                  <span class="zoom-divider" aria-hidden="true"></span>
+                  <button type="button" id="zoomResetBtn" class="zoom-reset" title="Fit the tree in the view">
+                    <svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg><span>Reset view</span>
+                  </button>
+                </div>
+              </div>
+
+              <div id="treeViewport" class="tree-viewport tree-viewport--pan" tabindex="0" aria-label="Interactive family tree. Drag to pan, scroll to zoom, and select a member card.">
+                <div id="treeCanvas" class="tree-canvas"></div>
+                <div id="treeEmpty" class="tree-empty" hidden>
+                  <div class="empty-state empty-state--compact">
+                    <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-tree"></use></svg></span>
+                    <h3>Your tree is empty</h3>
+                    <p>Add a root member to see the first node, or load the sample family to explore the full tree.</p>
+                    <div class="empty-actions">
+                      <button type="button" class="btn btn-primary btn-sm" data-goto="root"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Add root</span></button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-sample-loader="tree"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span>Load sample family</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="tree-side">
+              <div id="treeDetail" class="panel detail-panel" aria-live="polite"></div>
+              <div class="panel tree-hint">
+                <h3><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg> How to explore</h3>
+                <ul>
+                  <li><strong>Click</strong> a card to highlight and inspect it.</li>
+                  <li><strong>Drag</strong> the background to move around a large tree.</li>
+                  <li><strong>Scroll</strong> or use the zoom buttons to resize.</li>
+                  <li><strong>Reset view</strong> fits the whole tree in the panel again.</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: SEARCH ==================== -->
+        <section id="view-search" class="view" data-view="search" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 05</span>
+              <h2>Search member</h2>
+              <p>Search by a part of the name or by the exact member ID. Duplicate names are returned as separate results, each with its own ID and generation.</p>
+            </div>
+          </div>
+
+          <div class="panel search-panel">
+            <form id="searchForm" class="search-bar" role="search" novalidate>
+              <div class="search-input-group">
+                <span class="input-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+                <input id="searchInput" class="has-icon" type="search" maxlength="100" placeholder="Search by name or member ID, for example: Son or S001" aria-label="Search by member name or ID" autocomplete="off" spellcheck="false">
+              </div>
+              <button type="submit" id="searchSubmit" class="btn btn-primary">
+                <svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Search</span>
+              </button>
+            </form>
+            <div id="searchMeta" class="search-meta" aria-live="polite"></div>
+            <div id="searchResults" class="search-results"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: PREORDER TRAVERSAL ==================== -->
+        <section id="view-preorder" class="view" data-view="preorder" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 06 · Depth-First Search</span>
+              <h2>Preorder traversal</h2>
+              <p>Recursive DFS visits the current node first, then every child subtree from left to right: <strong>Node → Child → Grandchild</strong>.</p>
+            </div>
+          </div>
+
+          <div class="traversal-layout">
+            <div class="panel tree-panel">
+              <div class="tree-toolbar">
+                <div class="legend" aria-label="Traversal legend">
+                  <span><i class="legend-dot legend-dot--queued"></i>Waiting</span>
+                  <span><i class="legend-dot legend-dot--active"></i>Visiting now</span>
+                  <span><i class="legend-dot legend-dot--visited"></i>Visited</span>
+                </div>
+                <button type="button" id="preorderPlayBtn" class="btn btn-primary btn-sm" data-default-label="Replay animation" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Play animation</span>
+                </button>
+              </div>
+              <div id="preorderViewport" class="tree-viewport tree-viewport--stage">
+                <div id="preorderCanvas" class="tree-canvas" role="list" aria-label="Preorder traversal tree"></div>
+                <div id="preorderEmpty" class="tree-empty" hidden>
+                  <div class="empty-state empty-state--compact">
+                    <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-preorder"></use></svg></span>
+                    <h3>Nothing to traverse yet</h3>
+                    <p>The tree is empty. Add a root member or load the sample family, then run the animation again.</p>
+                    <div class="empty-actions">
+                      <button type="button" class="btn btn-primary btn-sm" data-goto="root"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Add root</span></button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-sample-loader="preorder"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span>Load sample family</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="panel order-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="kicker">Recursive DFS</span>
+                  <h3>Visit order</h3>
+                </div>
+                <span id="preorderCount" class="pill">0 nodes</span>
+              </div>
+              <p id="preorderStatus" class="traversal-status" role="status" aria-live="polite">Loading traversal from the backend...</p>
+              <ol id="preorderOrderList" class="order-list"></ol>
+              <div class="pseudo-code">
+                <span class="pseudo-title">Algorithm</span>
+                <pre>preorder(node):
+  if node is null: return
+  visit(node)
+  for child in node.children:
+    preorder(child)</pre>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: LEVEL-ORDER TRAVERSAL ==================== -->
+        <section id="view-levelorder" class="view" data-view="levelorder" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 07 · Breadth-First Search</span>
+              <h2>Level-order traversal</h2>
+              <p>BFS uses a Queue to visit the root first, then every node at generation 1, then generation 2, and so on: <strong>level by level</strong>.</p>
+            </div>
+          </div>
+
+          <div class="traversal-layout">
+            <div class="panel tree-panel">
+              <div class="tree-toolbar">
+                <div class="legend" aria-label="Traversal legend">
+                  <span><i class="legend-dot legend-dot--queued"></i>Waiting</span>
+                  <span><i class="legend-dot legend-dot--active"></i>Visiting now</span>
+                  <span><i class="legend-dot legend-dot--visited"></i>Visited</span>
+                </div>
+                <button type="button" id="levelorderPlayBtn" class="btn btn-primary btn-sm" data-default-label="Replay animation" disabled>
+                  <svg class="icon" aria-hidden="true"><use href="#i-play"></use></svg><span>Play animation</span>
+                </button>
+              </div>
+              <div id="levelorderViewport" class="tree-viewport tree-viewport--stage">
+                <div id="levelorderCanvas" class="tree-canvas" role="list" aria-label="Level-order traversal tree"></div>
+                <div id="levelorderEmpty" class="tree-empty" hidden>
+                  <div class="empty-state empty-state--compact">
+                    <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-levels"></use></svg></span>
+                    <h3>Nothing to traverse yet</h3>
+                    <p>The tree is empty. Add a root member or load the sample family, then run the animation again.</p>
+                    <div class="empty-actions">
+                      <button type="button" class="btn btn-primary btn-sm" data-goto="root"><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg><span>Add root</span></button>
+                      <button type="button" class="btn btn-secondary btn-sm" data-sample-loader="levelorder"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span>Load sample family</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <aside class="panel order-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="kicker">BFS · Queue</span>
+                  <h3>Visit order</h3>
+                </div>
+                <span id="levelorderCount" class="pill">0 nodes</span>
+              </div>
+              <p id="levelorderStatus" class="traversal-status" role="status" aria-live="polite">Loading traversal from the backend...</p>
+              <ol id="levelorderOrderList" class="order-list"></ol>
+              <div class="pseudo-code">
+                <span class="pseudo-title">Algorithm</span>
+                <pre>levelOrder(root):
+  queue = new Queue()
+  queue.enqueue(root)
+  while queue is not empty:
+    node = queue.dequeue()
+    visit(node)
+    for child in node.children:
+      queue.enqueue(child)</pre>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: CHILDREN & DESCENDANTS ==================== -->
+        <section id="view-relations" class="view" data-view="relations" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 08</span>
+              <h2>Children &amp; descendants</h2>
+              <p>Select a member to see immediate children and every descendant below them. Descendants are collected with a depth-first traversal.</p>
+            </div>
+          </div>
+
+          <div class="panel relation-panel">
+            <form id="relationForm" class="relation-picker" novalidate>
+              <div class="field">
+                <label for="relationMemberSelect">Choose a family member</label>
+                <select id="relationMemberSelect"></select>
+              </div>
+              <button type="submit" id="relationSubmitBtn" class="btn btn-primary">
+                <svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg><span>Show relationships</span>
+              </button>
+            </form>
+            <div id="relationContent" class="relation-content" aria-live="polite"></div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW: GENERATION TRACKER ==================== -->
+        <section id="view-generations" class="view" data-view="generations" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 09</span>
+              <h2>Generation tracker</h2>
+              <p>The root is generation 0, its children are generation 1, grandchildren are generation 2, and so on. Levels are calculated dynamically by the backend tree.</p>
+            </div>
+          </div>
+
+          <div class="panel lookup-panel">
+            <form id="generationLookupForm" class="lookup-form" novalidate>
+              <div class="field">
+                <label for="generationLookupSelect">Check a member's generation level</label>
+                <select id="generationLookupSelect"></select>
+              </div>
+              <button type="submit" id="generationLookupBtn" class="btn btn-primary">
+                <svg class="icon" aria-hidden="true"><use href="#i-stairs"></use></svg><span>Check level</span>
+              </button>
+            </form>
+            <div id="generationLookupResult" class="lookup-result-wrap" aria-live="polite"></div>
+          </div>
+
+          <div id="generationLevels" class="generation-levels"></div>
+        </section>
+
+        <!-- ==================== VIEW: ABOUT ==================== -->
+        <section id="view-about" class="view" data-view="about" hidden>
+          <div class="page-heading">
+            <div>
+              <span class="kicker">Module 10 · Project guide</span>
+              <h2>About this project</h2>
+              <p>Smart Family Relationship Explorer uses a hand-written General Tree to organise family members and answer relationship questions for a B.Tech DSA hackathon.</p>
+            </div>
+          </div>
+
+          <div class="about-grid">
+            <div class="panel about-panel">
+              <span class="kicker">Objective</span>
+              <h3>Family relationships as a real tree</h3>
+              <p>Each member is a node. Each parent-child link is an edge. A parent can have any number of children, so a <strong>General Tree</strong> is the correct data structure instead of a binary tree.</p>
+              <p>Every add, search, traversal, descendant query and generation check is calculated by the Java DSA engine from rows stored in MySQL. The frontend only displays the results and animates them.</p>
+              <div class="objective-points">
+                <div><span class="mini-icon tone-purple"><svg class="icon" aria-hidden="true"><use href="#i-tree"></use></svg></span><div><strong>General Tree</strong><small>No left/right limit. Any number of children per parent.</small></div></div>
+                <div><span class="mini-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span><div><strong>Search</strong><small>Finds duplicate names and exact member IDs.</small></div></div>
+                <div><span class="mini-icon tone-teal"><svg class="icon" aria-hidden="true"><use href="#i-levels"></use></svg></span><div><strong>DFS &amp; BFS</strong><small>Recursive preorder and queue-based level order.</small></div></div>
+              </div>
+            </div>
+
+            <div class="panel architecture-panel">
+              <span class="kicker">System architecture</span>
+              <h3>From browser click to MySQL row</h3>
+              <div class="arch-flow">
+                <div class="arch-step"><span class="arch-num">1</span><div><strong>User</strong><small>Uses the dashboard in a browser</small></div></div>
+                <div class="arch-step"><span class="arch-num">2</span><div><strong>Frontend web application</strong><small>HTML5 · CSS3 · JavaScript</small></div></div>
+                <div class="arch-step"><span class="arch-num">3</span><div><strong>REST API</strong><small>JSON over HTTP · CORS enabled</small></div></div>
+                <div class="arch-step"><span class="arch-num">4</span><div><strong>Spring Boot controller</strong><small>FamilyController maps every endpoint</small></div></div>
+                <div class="arch-step"><span class="arch-num">5</span><div><strong>Service layer</strong><small>FamilyService validates and coordinates</small></div></div>
+                <div class="arch-step"><span class="arch-num">6</span><div><strong>Java DSA engine</strong><small>FamilyTree · General Tree · DFS · BFS</small></div></div>
+                <div class="arch-step"><span class="arch-num">7</span><div><strong>Repository layer</strong><small>Spring Data JPA · FamilyRepository</small></div></div>
+                <div class="arch-step"><span class="arch-num">8</span><div><strong>MySQL database</strong><small>family_tree_db · family_members</small></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dsa-grid">
+            <article class="dsa-card">
+              <span class="dsa-icon tone-purple"><svg class="icon" aria-hidden="true"><use href="#i-tree"></use></svg></span>
+              <h4>General Tree</h4>
+              <p>Each node stores a member ID, name, parent ID, generation and a list of children. No external tree library is used.</p>
+              <span class="complexity">Build: O(n)</span>
+            </article>
+            <article class="dsa-card">
+              <span class="dsa-icon tone-blue"><svg class="icon" aria-hidden="true"><use href="#i-preorder"></use></svg></span>
+              <h4>Recursive Preorder DFS</h4>
+              <p>Visit the current node, then recursively visit every child subtree. The root always comes first.</p>
+              <span class="complexity">Time: O(n) · Space: O(h)</span>
+            </article>
+            <article class="dsa-card">
+              <span class="dsa-icon tone-indigo"><svg class="icon" aria-hidden="true"><use href="#i-levels"></use></svg></span>
+              <h4>Level-order BFS</h4>
+              <p>Use a FIFO queue. Enqueue children as each node is visited so the tree is processed generation by generation.</p>
+              <span class="complexity">Time: O(n) · Space: O(w)</span>
+            </article>
+            <article class="dsa-card">
+              <span class="dsa-icon tone-teal"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg></span>
+              <h4>Member search</h4>
+              <p>An exact ID match returns one member. Otherwise, every name that contains the search text is returned.</p>
+              <span class="complexity">Time: O(n)</span>
+            </article>
+            <article class="dsa-card">
+              <span class="dsa-icon tone-amber"><svg class="icon" aria-hidden="true"><use href="#i-users"></use></svg></span>
+              <h4>Children &amp; descendants</h4>
+              <p>Children are the direct neighbours in the children list. Descendants are collected by a DFS from each child.</p>
+              <span class="complexity">Descendants: O(k)</span>
+            </article>
+            <article class="dsa-card">
+              <span class="dsa-icon tone-rose"><svg class="icon" aria-hidden="true"><use href="#i-stairs"></use></svg></span>
+              <h4>Generation levels</h4>
+              <p>The root is level 0. Every child gets its parent's level plus one when the tree is built.</p>
+              <span class="complexity">Lookup after build: O(1)</span>
+            </article>
+          </div>
+
+          <div class="about-grid">
+            <div class="panel sample-panel">
+              <span class="kicker">Sample input</span>
+              <h3>The hackathon demo family</h3>
+              <pre class="ascii-tree" aria-label="Sample family tree">
+          Grandfather (GF001)
+          /               \
+   Father (F001)       Uncle (U001)
+      /      \                \
+Son (S001)  Daughter (D001)  Cousin (C001)</pre>
+              <div class="sample-output-grid">
+                <div>
+                  <span class="output-label">Preorder traversal</span>
+                  <p class="output-line"><span>Grandfather</span><i>→</i><span>Father</span><i>→</i><span>Son</span><i>→</i><span>Daughter</span><i>→</i><span>Uncle</span><i>→</i><span>Cousin</span></p>
+                </div>
+                <div>
+                  <span class="output-label">Level-order traversal</span>
+                  <p class="output-line"><span>Grandfather</span><i>→</i><span>Father</span><i>→</i><span>Uncle</span><i>→</i><span>Son</span><i>→</i><span>Daughter</span><i>→</i><span>Cousin</span></p>
+                </div>
+                <div>
+                  <span class="output-label">Generation levels</span>
+                  <p class="output-line output-line--wrap"><span>Level 0: Grandfather</span><span>Level 1: Father, Uncle</span><span>Level 2: Son, Daughter, Cousin</span></p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" data-sample-loader="about"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg><span>Load this sample into the app</span></button>
+            </div>
+
+            <div class="panel api-panel">
+              <span class="kicker">REST API</span>
+              <h3>Endpoints used by this app</h3>
+              <div class="table-scroll">
+                <table class="api-table">
+                  <thead><tr><th>Method</th><th>Endpoint</th><th>Purpose</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="method post">POST</span></td><td><code>/api/members/root</code></td><td>Create the root</td></tr>
+                    <tr><td><span class="method post">POST</span></td><td><code>/api/members/child</code></td><td>Add a child</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/members</code></td><td>List all members</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/members/search?name=</code></td><td>Search by name or ID</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/members/{id}</code></td><td>Get one member</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/tree</code></td><td>Nested tree + counts</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/tree/preorder</code></td><td>Recursive DFS order</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/tree/levelorder</code></td><td>BFS queue order</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/members/{id}/children</code></td><td>Immediate children</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/members/{id}/descendants</code></td><td>All descendants + count</td></tr>
+                    <tr><td><span class="method get">GET</span></td><td><code>/api/members/{id}/generation</code></td><td>Generation level</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel tech-panel">
+            <span class="kicker">Technology stack</span>
+            <h3>Built with</h3>
+            <div class="tech-chips">
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg> HTML5</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg> CSS3</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg> JavaScript</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg> Java 17</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg> Spring Boot 3</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg> Spring Data JPA</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg> MySQL 8</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg> Maven</span>
+              <span class="tech-chip"><svg class="icon" aria-hidden="true"><use href="#i-link"></use></svg> REST API</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <span>Smart Family Relationship Explorer · General Tree, DFS &amp; BFS</span>
+        <span>Built for a B.Tech DSA hackathon</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============ Loading overlay ============ -->
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="loading-tree" aria-hidden="true">
+        <span class="lt-node lt-root"></span>
+        <span class="lt-node lt-left"></span>
+        <span class="lt-node lt-right"></span>
+        <span class="lt-line lt-line-one"></span>
+        <span class="lt-line lt-line-two"></span>
+      </div>
+      <strong id="overlayTitle">Building your family tree...</strong>
+      <span id="overlaySubtitle">Connecting to the Spring Boot backend</span>
+      <div class="loading-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ============ Toast notifications ============ -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="false"></div>
+
+  <!-- ============ Scripts ============ -->
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/tree.js"></script>
+  <script src="js/traversal.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
